@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Tenanto.Application/Tenanto.Application.csproj" />
+  <Project Path="Tenanto.Domain/Tenanto.Domain.csproj" />
+  <Project Path="Tenanto.Infrastructure/Tenanto.Infrastructure.csproj" />
+  <Project Path="Tenanto/Tenanto.API.csproj" />
+</Solution>
