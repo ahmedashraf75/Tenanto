@@ -8,10 +8,13 @@ namespace Tenanto.Domain.Entities.Identity
 {
     public class User:BaseEntity
     {
-        public string Email { get; set; } = string.Empty;
-        public string PasswordHash { get; set; } = string.Empty;
+        public Guid TenantId { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
         public UserStatus Status { get; set; }
+
+
+        public ICollection<DepartmentMember> DepartmentMemberships { get; set; } = new List<DepartmentMember>();
+        public ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();
     }
 }

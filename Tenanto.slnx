@@ -1,6 +1,6 @@
 <Solution>
+  <Project Path="Tenanto.API/Tenanto.API.csproj" Id="6a2d6068-c6ce-45d2-a993-6d32852f0397" />
   <Project Path="Tenanto.Application/Tenanto.Application.csproj" />
   <Project Path="Tenanto.Domain/Tenanto.Domain.csproj" />
   <Project Path="Tenanto.Infrastructure/Tenanto.Infrastructure.csproj" />
-  <Project Path="Tenanto/Tenanto.API.csproj" />
 </Solution>
