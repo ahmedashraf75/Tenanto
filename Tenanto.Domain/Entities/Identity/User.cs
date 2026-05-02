@@ -12,7 +12,7 @@ namespace Tenanto.Domain.Entities.Identity
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
         public UserStatus Status { get; set; }
-
+       
 
         public ICollection<DepartmentMember> DepartmentMemberships { get; set; } = new List<DepartmentMember>();
         public ICollection<ProjectMember> ProjectMemberships { get; set; } = new List<ProjectMember>();

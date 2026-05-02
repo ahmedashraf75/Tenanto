@@ -15,10 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Tenanto.Application\Tenanto.Application.csproj" />
     <ProjectReference Include="..\Tenanto.Infrastructure\Tenanto.Infrastructure.csproj" />
   </ItemGroup>
