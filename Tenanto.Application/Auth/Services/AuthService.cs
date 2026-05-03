@@ -1,5 +1,6 @@
 using Tenanto.Application.Auth.Interfaces;
 using Tenanto.Application.Common.Interfaces;
+using Tenanto.Application.Auth.DTOs;
 
 namespace Tenanto.Application.Auth.Services
 {
@@ -12,11 +13,15 @@ namespace Tenanto.Application.Auth.Services
     {
         private readonly IOtpService _otpService;
         private readonly IEmailService _emailService;
+        private readonly IIdentityService _identityService;
+        private readonly IJwtProvider _jwtProvider;
 
-        public AuthService(IOtpService otpService, IEmailService emailService)
+        public AuthService(IOtpService otpService, IEmailService emailService, IIdentityService identityService, IJwtProvider jwtProvider)
         {
             _otpService = otpService;
             _emailService = emailService;
+            _identityService = identityService;
+            _jwtProvider = jwtProvider;
         }
 
         /// <summary>
@@ -61,6 +66,39 @@ namespace Tenanto.Application.Auth.Services
             }
 
             return (true, "OTP verified successfully.", secretToken);
+        }
+
+        /// <summary>
+        /// Stage 3: Complete registration.
+        /// </summary>
+        public async Task<(bool Success, string Message, AuthResponse? Tokens)> CompleteRegistrationAsync(CompleteRegistrationRequest request)
+        {
+            var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+
+            // 1. Validate the secret token
+            var isValidToken = await _otpService.ValidateSecretTokenAsync(normalizedEmail, request.SecretToken);
+            if (!isValidToken)
+            {
+                return (false, "Invalid or expired secret token.", null);
+            }
+
+            // 2. Register the user via IdentityService
+            var (success, message, userId, tenantId) = await _identityService.RegisterUserAsync(request);
+
+            if (!success || userId == null || tenantId == null)
+            {
+                return (false, message, null);
+            }
+
+            // 3. Generate tokens
+            var token = _jwtProvider.GenerateToken(userId.Value, normalizedEmail, tenantId.Value);
+            var refreshToken = _jwtProvider.GenerateRefreshToken();
+            var refreshTokenExpiry = DateTime.UtcNow.AddDays(7); // 7 days expiry
+
+            // 4. Save Refresh Token
+            await _identityService.SaveRefreshTokenAsync(userId.Value, refreshToken, refreshTokenExpiry);
+
+            return (true, "Registration completed successfully.", new AuthResponse { Token = token, RefreshToken = refreshToken });
         }
     }
 }

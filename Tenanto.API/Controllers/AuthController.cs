@@ -62,6 +62,31 @@ namespace Tenanto.API.Controllers
                 Message = message
             });
         }
+        /// <summary>
+        /// Stage 3: Completes the registration with the secret token, email, password, and user details.
+        /// Returns a JWT token and a refresh token.
+        /// </summary>
+        [HttpPost("register/complete")]
+        public async Task<IActionResult> CompleteRegistration([FromBody] CompleteRegistrationRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password) || request.SecretToken == Guid.Empty)
+            {
+                return BadRequest(new { Message = "Email, Password, and SecretToken are required." });
+            }
+
+            var (success, message, tokens) = await _authService.CompleteRegistrationAsync(request);
+
+            if (!success)
+            {
+                return BadRequest(new { Message = message });
+            }
+
+            return Ok(new
+            {
+                Message = message,
+                Tokens = tokens
+            });
+        }
     }
 }
 

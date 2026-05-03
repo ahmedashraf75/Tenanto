@@ -21,5 +21,11 @@ namespace Tenanto.Application.Auth.Interfaces
         /// </summary>
         /// <returns>The Secret Token Guid on success, or null on failure.</returns>
         Task<Guid?> VerifyOtpAsync(string email, string otp);
+        /// <summary>
+        /// Validates the given Secret Token for the specified email.
+        /// If valid, the token is consumed (deleted) to prevent reuse.
+        /// </summary>
+        /// <returns>True if the token is valid, false otherwise.</returns>
+        Task<bool> ValidateSecretTokenAsync(string email, Guid secretToken);
     }
 }

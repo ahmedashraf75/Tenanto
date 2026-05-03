@@ -125,5 +125,20 @@ namespace Tenanto.Infrastructure.Services
 
             return secretToken;
         }
+        /// <inheritdoc />
+        public async Task<bool> ValidateSecretTokenAsync(string email, Guid secretToken)
+        {
+            var secretKey = $"Secret:{email}";
+            var storedToken = await _cache.GetStringAsync(secretKey);
+
+            if (storedToken == secretToken.ToString())
+            {
+                // Token is valid; consume it so it can't be reused
+                await _cache.RemoveAsync(secretKey);
+                return true;
+            }
+
+            return false;
+        }
     }
 }

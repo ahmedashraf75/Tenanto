@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,5 +10,7 @@ namespace Tenanto.Infrastructure.Identity
     //it should be authentication and authorization related properties
     public class ApplicationUser : IdentityUser<Guid>
     {
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpiryTime { get; set; }
     }
 }
