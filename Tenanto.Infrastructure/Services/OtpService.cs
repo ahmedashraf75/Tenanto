@@ -4,26 +4,7 @@ using Tenanto.Application.Auth.Interfaces;
 namespace Tenanto.Infrastructure.Services
 {
     /// <summary>
-    /// Implements OTP logic using IDistributedCache.
-    /// 
-    /// TODO [REDIS SETUP REQUIRED]:
-    /// ─────────────────────────────────────────────────────────────────────
-    /// This service is fully implemented and will work once you register
-    /// a concrete IDistributedCache in Program.cs. Currently, the project
-    /// uses AddDistributedMemoryCache() as a placeholder.
-    ///
-    /// To switch to Redis:
-    /// 1. Run Redis via Docker: docker run -d -p 6379:6379 --name tenanto-redis redis
-    /// 2. Install the NuGet package in Tenanto.API:
-    ///    dotnet add package Microsoft.Extensions.Caching.StackExchangeRedis
-    /// 3. In Program.cs, replace AddDistributedMemoryCache() with:
-    ///    builder.Services.AddStackExchangeRedisCache(options =>
-    ///    {
-    ///        options.Configuration = builder.Configuration.GetConnectionString("Redis");
-    ///    });
-    /// 4. Add the connection string in appsettings.json:
-    ///    "ConnectionStrings": { "Redis": "localhost:6379" }
-    /// ─────────────────────────────────────────────────────────────────────
+    /// Implements OTP logic using IDistributedCache (backed by Redis).
     /// 
     /// Cache key layout:
     ///   "OTP:{email}"          → the 6-digit code          (5 min TTL)

@@ -11,15 +11,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<TenantoDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ── Distributed Cache ──
-// TODO [REDIS SETUP]: Replace this with AddStackExchangeRedisCache once Docker Redis is running.
-// Install: dotnet add Tenanto.API package Microsoft.Extensions.Caching.StackExchangeRedis
-// Then replace the line below with:
-//   builder.Services.AddStackExchangeRedisCache(options =>
-//   {
-//       options.Configuration = builder.Configuration.GetConnectionString("Redis");
-//   });
-builder.Services.AddDistributedMemoryCache(); // ← In-memory placeholder (NOT for production)
+// ── Distributed Cache (Redis) ──
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration.GetConnectionString("Redis");
+    options.InstanceName = "Tenanto:";
+});
 
 // ── SMTP Settings ──
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
