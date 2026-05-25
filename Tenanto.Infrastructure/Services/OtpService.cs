@@ -126,6 +126,7 @@ namespace Tenanto.Infrastructure.Services
             return secretToken;
         }
         /// <inheritdoc />
+    
         public async Task<bool> ValidateSecretTokenAsync(string email, Guid secretToken)
         {
             var secretKey = $"Secret:{email}";

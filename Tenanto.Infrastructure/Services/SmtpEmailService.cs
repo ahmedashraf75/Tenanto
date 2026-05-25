@@ -39,25 +39,7 @@ namespace Tenanto.Infrastructure.Services
         }
 
         public async Task SendEmailAsync(string toEmail, string subject, string body)
-        {
-            // ── Guard: If SMTP is not configured, log the email content instead ──
-            if (string.IsNullOrWhiteSpace(_settings.Host) || _settings.Host == "smtp.example.com")
-            {
-                _logger.LogWarning(
-                    "═══════════════════════════════════════════════════════");
-                _logger.LogWarning(
-                    "  SMTP NOT CONFIGURED — Email logged to console instead");
-                _logger.LogWarning(
-                    "  To: {ToEmail}", toEmail);
-                _logger.LogWarning(
-                    "  Subject: {Subject}", subject);
-                _logger.LogWarning(
-                    "  Body: {Body}", body);
-                _logger.LogWarning(
-                    "═══════════════════════════════════════════════════════");
-                return;
-            }
-
+        {      
             // ── Build and send the email via SMTP ──
             using var message = new MailMessage
             {
@@ -68,6 +50,7 @@ namespace Tenanto.Infrastructure.Services
             };
             message.To.Add(toEmail);
 
+            //here i open the connection to the smtp server and send the email
             using var client = new SmtpClient(_settings.Host, _settings.Port)
             {
                 Credentials = new NetworkCredential(_settings.Username, _settings.Password),

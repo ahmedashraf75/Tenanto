@@ -87,6 +87,35 @@ namespace Tenanto.Infrastructure.Services
                 return (false, $"An error occurred during registration: {ex.Message}", null, null);
             }
         }
+
+        public async Task<(bool Success, string Message, Guid? UserId, Guid? TenantId)> ValidateCredentialsAsync(string email, string password)
+        {
+            var appUser = await _userManager.FindByEmailAsync(email);
+            if (appUser == null)
+            {
+                return (false, "Invalid email or password.", null, null);
+            }
+
+            var isPasswordValid = await _userManager.CheckPasswordAsync(appUser, password);
+            if (!isPasswordValid)
+            {
+                return (false, "Invalid email or password.", null, null);
+            }
+
+            var domainUser = await _context.DomainUsers.FindAsync(appUser.Id);
+            if (domainUser == null)
+            {
+                return (false, "User profile not found.", null, null);
+            }
+
+            if (domainUser.Status == UserStatus.Locked)
+            {
+                return (false, "Your account is locked. Please contact support.", null, null);
+            }
+
+            return (true, "Authentication successful.", appUser.Id, domainUser.TenantId);
+        }
+
         public async Task<bool> SaveRefreshTokenAsync(Guid userId, string refreshToken, DateTime expiryTime)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());

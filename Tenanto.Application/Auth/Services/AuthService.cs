@@ -100,5 +100,30 @@ namespace Tenanto.Application.Auth.Services
 
             return (true, "Registration completed successfully.", new AuthResponse { Token = token, RefreshToken = refreshToken });
         }
+
+        /// <summary>
+        /// Authenticates the user and returns tokens on success.
+        /// </summary>
+        public async Task<(bool Success, string Message, AuthResponse? Tokens)> LoginAsync(LoginRequest request)
+        {
+            var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+
+            // 1. Validate credentials and get UserId & TenantId
+            var (success, message, userId, tenantId) = await _identityService.ValidateCredentialsAsync(normalizedEmail, request.Password);
+            if (!success || userId == null || tenantId == null)
+            {
+                return (false, message, null);
+            }
+
+            // 2. Generate tokens
+            var token = _jwtProvider.GenerateToken(userId.Value, normalizedEmail, tenantId.Value);
+            var refreshToken = _jwtProvider.GenerateRefreshToken();
+            var refreshTokenExpiry = DateTime.UtcNow.AddDays(7); // 7 days expiry
+
+            // 3. Save Refresh Token
+            await _identityService.SaveRefreshTokenAsync(userId.Value, refreshToken, refreshTokenExpiry);
+
+            return (true, "Login successful.", new AuthResponse { Token = token, RefreshToken = refreshToken });
+        }
     }
 }

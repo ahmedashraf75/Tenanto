@@ -23,5 +23,10 @@ namespace Tenanto.Application.Auth.Interfaces
         /// Stage 3: Completes registration using the valid Secret Token, generating a JWT and Refresh Token on success.
         /// </summary>
         Task<(bool Success, string Message, AuthResponse? Tokens)> CompleteRegistrationAsync(CompleteRegistrationRequest request);
+
+        /// <summary>
+        /// Authenticates the user and returns tokens on success.
+        /// </summary>
+        Task<(bool Success, string Message, AuthResponse? Tokens)> LoginAsync(LoginRequest request);
     }
 }

@@ -87,6 +87,31 @@ namespace Tenanto.API.Controllers
                 Tokens = tokens
             });
         }
+
+        /// <summary>
+        /// Authenticates the user and returns JWT and Refresh tokens on success.
+        /// </summary>
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+            {
+                return BadRequest(new { Message = "Email and Password are required." });
+            }
+
+            var (success, message, tokens) = await _authService.LoginAsync(request);
+
+            if (!success)
+            {
+                return Unauthorized(new { Message = message });
+            }
+
+            return Ok(new
+            {
+                Message = message,
+                Tokens = tokens
+            });
+        }
     }
 }
 
