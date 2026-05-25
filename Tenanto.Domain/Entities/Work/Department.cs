@@ -1,12 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Tenanto.Domain.Entities.Common;
 using Tenanto.Domain.Entities.Identity;
+using Tenanto.Domain.Interfaces;
 
 namespace Tenanto.Domain.Entities.Work
 {
-    public class Department : BaseEntity
+    public class Department : BaseEntity, ITenantEntity
     {
         public Guid TenantId { get; set; }
         public string Name { get; set; } = string.Empty;

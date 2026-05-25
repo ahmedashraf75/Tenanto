@@ -5,6 +5,8 @@ using Tenanto.Application.Auth.Services;
 using Tenanto.Application.Common.Interfaces;
 using Tenanto.Infrastructure.Persistence;
 using Tenanto.Infrastructure.Services;
+using Tenanto.API.Middleware;
+using Tenanto.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +56,8 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 // ── Infrastructure Services ──
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantProvider, TenantProvider>();
 builder.Services.AddScoped<IOtpService, OtpService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
@@ -73,6 +77,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseMiddleware<TenantMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -91,7 +91,8 @@ namespace Tenanto.Application.Auth.Services
             }
 
             // 3. Generate tokens
-            var token = _jwtProvider.GenerateToken(userId.Value, normalizedEmail, tenantId.Value);
+            var roles = await _identityService.GetUserRolesAsync(userId.Value);
+            var token = _jwtProvider.GenerateToken(userId.Value, normalizedEmail, tenantId.Value, roles);
             var refreshToken = _jwtProvider.GenerateRefreshToken();
             var refreshTokenExpiry = DateTime.UtcNow.AddDays(7); // 7 days expiry
 
@@ -116,7 +117,8 @@ namespace Tenanto.Application.Auth.Services
             }
 
             // 2. Generate tokens
-            var token = _jwtProvider.GenerateToken(userId.Value, normalizedEmail, tenantId.Value);
+            var roles = await _identityService.GetUserRolesAsync(userId.Value);
+            var token = _jwtProvider.GenerateToken(userId.Value, normalizedEmail, tenantId.Value, roles);
             var refreshToken = _jwtProvider.GenerateRefreshToken();
             var refreshTokenExpiry = DateTime.UtcNow.AddDays(7); // 7 days expiry
 

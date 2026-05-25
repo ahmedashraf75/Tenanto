@@ -12,11 +12,16 @@ namespace Tenanto.Infrastructure.Services
     public class IdentityService : IIdentityService
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RoleManager<IdentityRole<Guid>> _roleManager;
         private readonly TenantoDbContext _context;
 
-        public IdentityService(UserManager<ApplicationUser> userManager, TenantoDbContext context)
+        public IdentityService(
+            UserManager<ApplicationUser> userManager,
+            RoleManager<IdentityRole<Guid>> roleManager,
+            TenantoDbContext context)
         {
             _userManager = userManager;
+            _roleManager = roleManager;
             _context = context;
         }
 
@@ -77,6 +82,21 @@ namespace Tenanto.Infrastructure.Services
                 _context.DomainUsers.Add(domainUser);
                 await _context.SaveChangesAsync();
 
+                // 5. Assign Role (CompanyAdmin)
+                var roleName = "CompanyAdmin";
+                var roleExists = await _roleManager.RoleExistsAsync(roleName);
+                if (!roleExists)
+                {
+                    await _roleManager.CreateAsync(new IdentityRole<Guid>(roleName));
+                }
+
+                var roleResult = await _userManager.AddToRoleAsync(applicationUser, roleName);
+                if (!roleResult.Succeeded)
+                {
+                    var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+                    return (false, $"Failed to assign role: {errors}", null, null);
+                }
+
                 await transaction.CommitAsync();
 
                 return (true, "User registered successfully.", applicationUser.Id, tenant.Id);
@@ -126,6 +146,13 @@ namespace Tenanto.Infrastructure.Services
 
             var result = await _userManager.UpdateAsync(user);
             return result.Succeeded;
+        }
+
+        public async Task<IList<string>> GetUserRolesAsync(Guid userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null) return new List<string>();
+            return await _userManager.GetRolesAsync(user);
         }
     }
 }

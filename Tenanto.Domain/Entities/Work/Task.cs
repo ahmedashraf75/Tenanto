@@ -1,14 +1,15 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Tenanto.Domain.Entities.Common;
 using Tenanto.Domain.Entities.Identity;
 using Tenanto.Domain.Enums;
+using Tenanto.Domain.Interfaces;
 using TaskStatus = Tenanto.Domain.Enums.TaskStatus;
 
 namespace Tenanto.Domain.Entities.Work
 {
-    public class Task : BaseEntity
+    public class Task : BaseEntity, ITenantEntity
     {
         public Guid TenantId { get; set; }
         public string Name { get; set; } = string.Empty;
